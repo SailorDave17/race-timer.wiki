@@ -1,10 +1,10 @@
-Welcome to the race-timer wiki!
-
 # Race Timer
 
 A precise, glanceable start-sequence timer for sailboat racing that runs **standalone on a Wear OS watch** — no phone required on the water.
 
-Race Timer exists to solve one problem well: you are on the rail, the Race Committee has just dropped a flag, and you need to know exactly how long until the gun without squinting at a phone or fumbling with a stopwatch. The watch counts down, buzzes the signals you'd otherwise be listening for, and lets you snap the clock back into alignment with a single tap.
+Race Timer exists to solve one problem well: you are on the rail, the Race Committee has just dropped a flag, and you need to know exactly how long until the gun without squinting at a phone or fumbling with a stopwatch. The watch counts down, buzzes the signals you'd otherwise be straining to hear, and lets you snap the clock back into alignment with a single tap.
+
+It also runs the other side of the start line. **Race-manager modes** are voiced for whoever is *sounding* the signals rather than counting them, keep running after the gun as an elapsed-time race clock, and can be started in step with an external signal box.
 
 ---
 
@@ -14,43 +14,55 @@ Race Timer exists to solve one problem well: you are on the rail, the Race Commi
 
 | Page | What's in it |
 | --- | --- |
-| [Getting Started](Getting-Started) | Installing the app, running your first sequence, what the screen and buzzes mean |
-| [Race Sequences](Race-Sequences) | The three built-in sequences, their signal tables, and how the Sync button works |
-| [Troubleshooting & FAQ](Troubleshooting-and-FAQ) | Screen turned off, timer drifted, watch rebooted mid-sequence |
+| [Getting Started](Getting-Started) | Installing the app, running your first sequence, what the screen and the buzzes mean |
+| [Race Sequences](Race-Sequences) | All six sequences, cue-by-cue signal tables, and how Sync works |
+| [Troubleshooting & FAQ](Troubleshooting-and-FAQ) | Silent cues, screen sleep, watch rebooted mid-sequence |
+
+**If you run races:**
+
+| Page | What's in it |
+| --- | --- |
+| [Race Manager Mode](Race-Manager-Mode) | The committee sequences, the count-up race clock, and the two-stage signal-box lead-in |
 
 **If you write code:**
 
 | Page | What's in it |
 | --- | --- |
-| [Architecture](Architecture) | Module layout, the monotonic timer engine, state persistence, service lifecycle |
-| [Building & Contributing](Building-and-Contributing) | Toolchain, Gradle tasks, tests, branch conventions |
+| [Architecture](Architecture) | Module layout, the monotonic engine, cue voices, rendered audio, state persistence |
+| [Building & Contributing](Building-and-Contributing) | Toolchain, Gradle tasks, CI, branch conventions |
 
 ---
 
 ## At a glance
 
-- **Platform:** Wear OS 3.5+ (Android 11, min SDK 30), target SDK 34
-- **Language:** Kotlin 1.9, Jetpack Compose for Wear OS
+- **Platform:** Wear OS 3.5+ (Android 11, min SDK 30), compile and target SDK 34
+- **Language:** Kotlin 1.9.22, Jetpack Compose for Wear OS 1.3
 - **Timing source:** `SystemClock.elapsedRealtimeNanos()` — monotonic, immune to NTP and wall-clock changes
-- **Backgrounding:** Foreground service + Wear `OngoingActivity`, so the countdown survives screen-off
-- **Built-in sequences:** US Sailing 5-4-1-Go (RRS 26), Scholastic / ICSA 3-minute, Club 3-2-1-Go
-- **Custom sequences:** engine implemented and unit-tested; not yet exposed in the watch UI (planned for V1.1)
+- **Cue audio:** each cue rendered to PCM and played as one `AudioTrack` buffer, so blast lengths are exact
+- **Backgrounding:** foreground service + Wear `OngoingActivity`, so the countdown survives screen-off
+- **Sequences:** US Sailing 5-4-1-Go, US Sailing — Race Manager, Scholastic (ICSA), Scholastic — Race Manager, Club 3-2-1-Go, and Custom at any whole number of minutes
 
 ## Design principles
 
 1. **The clock must never lie.** Everything is anchored to a monotonic clock. A time-zone change, an NTP correction, or a process kill does not shift the gun.
 2. **Haptics before pixels.** You will be wet, in bright sun, and looking at the committee boat. The wrist buzz is the primary channel; the screen is confirmation.
 3. **One tap to correct.** Human reaction time to a flag is a real error source, so correcting it is a single large button, not a menu.
-4. **Standalone.** The watch is the whole product. A phone companion is a convenience, not a dependency.
+4. **A tick is never a signal.** Cues counting *into* a mark are deliberately unlike the mark itself — shorter, lighter, on their own voice — because a sailor mistaking one for the other is the worst failure this app could have.
+5. **Never substitute silently.** A sequence that cannot be resolved fails loudly and says so on screen. Falling back to a plausible default is how a saved Custom race came back as a US Sailing one.
+6. **Standalone.** The watch is the whole product. A phone companion would be a convenience, not a dependency.
 
-## Roadmap
+## Where it is
 
-| Phase | Scope |
+Feature-complete for its own use and running on hardware. The current push is **getting it distributable** — [epic #66](https://github.com/SailorDave17/race-timer/issues/66), Google Play internal testing.
+
+| Milestone | Scope |
 | --- | --- |
-| **MVP (current)** | Standalone Wear OS app — three built-in sequences, Sync, haptics, foreground service, keep-screen-on |
-| V1.1 | Custom sequence UI, named presets, round-down sync toggle, mute/haptics settings, Wear Tile + complication |
-| V1.2 | Android phone companion (sequence picker, config, countdown mirror) |
-| Later | Rolling / chained starts, mic airhorn auto-sync, OCS and recall handling |
+| **Shipped** | Six sequences including both race-manager modes, signal-box lead-in, Sync, rendered cue audio, scheduled cues, foreground service, screen policy, restore-after-kill |
+| **Play internal testing** ([#66](https://github.com/SailorDave17/race-timer/issues/66)) | Developer account, upload keystore, icon set, store listing and screenshots, privacy policy, App content declarations, first internal build |
+| **Blocking that** | `compileSdk`/`targetSdk` 35 before the **2026-08-31** Wear OS deadline ([#69](https://github.com/SailorDave17/race-timer/issues/69)), which needs the AGP 8.2.2 → 8.6+ toolchain bump first ([#68](https://github.com/SailorDave17/race-timer/issues/68)) |
+| **Later** | Named custom presets, round-down sync toggle, Wear Tile + complication, phone companion, rolling and chained starts |
+
+Known open defects worth knowing before you race on it are listed in [Troubleshooting & FAQ](Troubleshooting-and-FAQ#known-open-defects).
 
 ## Project links
 

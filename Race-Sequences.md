@@ -1,74 +1,177 @@
 # Race Sequences
 
-Race Timer ships with three built-in start sequences and a custom-sequence engine that is implemented but not yet wired into the watch UI.
+Race Timer ships with **five built-in sequences and a Custom one**, in two families: three voiced for a sailor counting down to the gun, two voiced for a race committee sounding the signals, plus Custom at any whole number of minutes.
 
-A sequence is a duration plus an ordered list of **cues** — points in the countdown where the app fires a haptic pattern, a tone, and a colour change. Sequences are defined in [`shared/src/main/kotlin/com/racetimer/shared/RaceSequence.kt`](https://github.com/SailorDave17/race-timer/blob/develop/shared/src/main/kotlin/com/racetimer/shared/RaceSequence.kt); that file is the authoritative source if anything here disagrees with the app.
+A sequence is a duration plus an ordered list of **cues** — points in the countdown where the app fires a haptic pattern, a tone, and a colour change. Sequences are defined in [`shared/src/main/kotlin/com/racetimer/shared/RaceSequence.kt`](https://github.com/SailorDave17/race-timer/blob/develop/shared/src/main/kotlin/com/racetimer/shared/RaceSequence.kt); **that file is authoritative if anything here disagrees with the app.**
+
+| Sequence | Length | For | After the gun |
+| --- | --- | --- | --- |
+| [US Sailing 5-4-1-Go](#us-sailing-5-4-1-go-rrs-26) | 5:00 | Sailor | Resets |
+| [US Sailing — Race Manager](#us-sailing--race-manager) | 5:00 | Committee | Counts up |
+| [Scholastic (ICSA)](#scholastic--icsa-3-minute) | 3:00 | Sailor | Resets |
+| [Scholastic — Race Manager](#scholastic--race-manager) | 3:00 | Committee | Counts up |
+| [Club 3-2-1-Go](#club-3-2-1-go) | 3:00 | Sailor | Resets |
+| [Custom](#custom) | Any whole minutes, min 1:00 | Sailor | Resets |
+
+The two race-manager sequences have [their own page](Race-Manager-Mode) — this one gives their signal tables, that one explains the count-up clock and the signal-box lead-in.
+
+---
+
+## Reading the tables
+
+Each cue is described by its **blast pattern** and its **voice**. The pattern is what you feel and hear; the voice is what kind of thing it is.
+
+| Voice | What it means | Feel |
+| --- | --- | --- |
+| **Blast** | A race signal — what the committee is sounding | 500 ms long / 150 ms short blasts, full strength |
+| **Sync tick** | A wrist-only tick counting *into* a signal, so you can catch a drifted watch before the mark rather than after it | 60 ms, reduced strength — deliberately unlike a signal |
+| **Prompt** | An instruction to *you*, to act now. Only used by the [lead-in](Race-Manager-Mode#3-the-signal-box-lead-in) | 5 × 40 ms stutter at full strength — one event, not a count |
+
+Sync ticks are never signals and must never be mistaken for them. That is why they are shorter *and* weaker: on a muted watch, amplitude alone carries the difference.
+
+---
+
+## The shared final minute
+
+Three sequences — US Sailing, Scholastic, and Custom — end with exactly the same final minute. It is factored out in the source for that reason, so the last minute cannot come to mean two different things depending on which sequence is loaded.
+
+| Time to start | Pattern |
+| --- | --- |
+| 0:50 | 1 short |
+| 0:40 | 1 short |
+| 0:30 | 3 short |
+| 0:20 | 2 short |
+| 0:10, 0:09, 0:08, 0:07, 0:06 | 1 short each |
+| 0:05, 0:04, 0:03, 0:02, 0:01 | **2 short each** |
+| 0:00 | Sustained 3-second blast — **the gun** |
+
+The last ten seconds are **two phases, not one**. From 0:10 to 0:06 the ticks are flat and single; from 0:05 to 0:01 they double. Within each phase every second is identical, so you count pulses rather than decode a pattern — the single change of shape between them is the whole message, and it is why 0:10 to 0:06 must stay single.
+
+**The doubled final five is shared by every sequence in the app**, Club and Custom included, so you never have to remember which one is loaded to know what the last five seconds mean.
 
 ---
 
 ## US Sailing 5-4-1-Go (RRS 26)
 
-The standard five-minute sequence under Racing Rules of Sailing rule 26. This is what you'll see at most club, one-design, and handicap regattas in the United States.
+The standard five-minute sequence under Racing Rules of Sailing rule 26 — what you'll see at most club, one-design, and handicap regattas in the United States.
 
-| Time to start | Signal | Flag |
-| --- | --- | --- |
-| 5:00 | Warning | Class flag up |
-| 4:00 | Preparatory | P, I, Z, U or black flag up |
-| 1:00 | One-minute | Preparatory flag removed (one long sound) |
-| 0:00 | Start | Class flag removed |
+| Time to start | Pattern | Voice | Signal |
+| --- | --- | --- | --- |
+| 5:00 | 1 short | Blast | Warning — class flag up |
+| 4:05 → 4:01 | 1 tick per second | Sync | Counting into the prep signal |
+| 4:00 | **2 short** | Blast | Preparatory — P/I/Z/U flag up |
+| 3:00 | 1 short | Blast | 3 minutes |
+| 2:00 | 1 short | Blast | 2 minutes |
+| 1:05 → 1:01 | 1 tick per second | Sync | Counting into the one-minute signal |
+| 1:00 | **2 short** | Blast | One-minute — prep flag down |
+| 0:50 → 0:01 | *(the shared final minute above)* | Blast | |
+| 0:00 | Sustained 3 s | Blast | **Start** |
+
+**Why it's all short blasts.** RRS 26 signals are long horn blasts, but a sailor cannot count a 500 ms buzz against another 500 ms buzz without looking at the watch — which is exactly what you cannot spare attention for on the rail. So this sequence is re-voiced for the wrist. The two cues that matter *procedurally* — prep up at 4:00 and prep down at 1:00 — are **doubled**, so they stand out from the plain minute ticks around them.
+
+The committee-side version keeps the long blasts, because a race manager is sounding them rather than counting them. See [US Sailing — Race Manager](#us-sailing--race-manager).
 
 Notes for the rail:
 
 - The **preparatory flag** tells you which start penalties are in force. P is a plain individual recall; I, Z, U, and black each escalate what happens if you're over early. The timer doesn't know which flag is flying — that's on you to read.
-- The one-minute signal is a **long** sound, which is why the haptic differs from the earlier signals.
-- Under RRS 26 the sequence may be started for a later class while an earlier class is still racing. Race Timer counts one sequence at a time; chained and rolling starts are on the roadmap, not in the MVP.
+- Under RRS 26 a sequence may be started for a later class while an earlier class is still racing. Race Timer counts one sequence at a time; chained and rolling starts are on the roadmap, not shipped.
+
+---
+
+## US Sailing — Race Manager
+
+The committee side of the sequence above. Full explanation on the [Race Manager Mode](Race-Manager-Mode) page; the signal table is here.
+
+| Time to start | Pattern | Voice | Signal |
+| --- | --- | --- | --- |
+| 5:00 | **1 long** | Blast | Warning — class flag up |
+| 4:05 → 4:01 | 1 tick per second | Sync | Counting into the prep signal |
+| 4:00 | **1 long** | Blast | Preparatory — P/I/Z/U flag up |
+| 3:00 | *silent* | | |
+| 2:00 | *silent* | | |
+| 1:05 → 1:01 | 1 tick per second | Sync | Counting into the one-minute signal |
+| 1:00 | **1 long** | Blast | One-minute — prep flag down |
+| 0:05 → 0:01 | 1 tick per second | Sync | **Counting into the gun** |
+| 0:00 | Sustained 3 s | Blast | **Start** — then the clock counts up |
+
+Three deliberate departures from the sailor sequence:
+
+- **1 long at 5:00, 4:00 and 1:00.** You are sounding the signals, not counting them, so the long matches what your own horn is doing. Confirmed against the iStart Owner's Manual v2.0, whose Rule 26 loud-horn schedule is 1 long at each of those three marks.
+- **Silent at 3:00 and 2:00.** Those are cross-check marks for a *sailor*, and the committee is the thing being cross-checked against. The manual's table has no entries there either.
+- **A third sync run, into the gun**, replacing the shared final minute entirely. All three run-ins become the same device, so you learn one cadence and it means the same thing every time — and it keeps the run-in categorically distinct from the signals, which matters most at the gun, the one mark that must not be anticipated by mistake.
 
 ---
 
 ## Scholastic / ICSA (3-minute)
 
-The three-minute sequence used in college and high-school sailing. It's dense — the signals come thick in the last thirty seconds — which is exactly why having them on your wrist helps.
+The three-minute sequence used in college and high-school sailing. It's dense — the signals come thick — which is exactly why having them on your wrist helps.
 
-| Time to start | Sound signal |
-| --- | --- |
-| 3:00 | 3 long |
-| 2:00 | 2 long |
-| 1:30 | 1 long + 3 short |
-| 1:00 | 1 long |
-| 0:30 | 3 short |
-| 0:20 | 2 short |
-| 0:10 | 1 short |
-| 0:05 | 1 short |
-| 0:04 | 1 short |
-| 0:03 | 1 short |
-| 0:02 | 1 short |
-| 0:01 | 1 short |
-| 0:00 | 1 long — **Start** |
+| Time to start | Pattern | Voice | Signal |
+| --- | --- | --- | --- |
+| 3:00 | 3 long | Blast | Warning |
+| 2:00 | 2 long | Blast | Preparatory |
+| 1:30 | 1 long + 3 short | Blast | |
+| 1:00 | 1 long | Blast | One-minute |
+| 0:50 → 0:01 | *(the shared final minute above)* | Blast | |
+| 0:00 | Sustained 3 s | Blast | **Start** |
 
-> The cue *pattern* here (3L, 2L, 1L+3S, 1L, 3S, 2S, 1S×6, 1L-Start) is taken directly from the project README. The *times* in the left column follow the standard ICSA sequence. If you're relying on exact timings, confirm against `RaceSequence.kt` before racing on them.
+The 3:00-to-1:00 opening is the ICSA blast pattern the Race Committee actually sounds, and it is shared bit-for-bit with the race-manager variant — the two differ only below the minute.
 
-Scholastic starts are typically rolling — one fleet starts and the next sequence begins immediately. In the MVP you restart the timer manually for each flight.
+---
+
+## Scholastic — Race Manager
+
+Same 3:00-to-1:00 opening, its own cadence below the minute. Full explanation on the [Race Manager Mode](Race-Manager-Mode) page.
+
+| Time to start | Pattern | Voice | Signal |
+| --- | --- | --- | --- |
+| 3:00 | 3 long | Blast | Warning |
+| 2:00 | 2 long | Blast | Preparatory |
+| 1:30 | 1 long + 3 short | Blast | |
+| 1:00 | 1 long | Blast | One-minute |
+| 0:30 | 3 short | Blast | |
+| 0:20 | 2 short | Blast | |
+| 0:10 | 1 short | Blast | |
+| 0:05, 0:04, 0:03, 0:02, 0:01 | **1 short each** | Blast | Single, *not* doubled |
+| 0:00 | Sustained 3 s | Blast | **Start** — then the clock counts up |
+
+Compared with the sailor version: no 0:50 or 0:40 warning ticks, nothing between 0:09 and 0:06, and the final five are **single** rather than doubled. A race manager is tracking their own countdown by ear rather than cross-checking a watch against a committee, so the doubled-pulse phase-change signal that the sailor cadence exists for doesn't apply.
 
 ---
 
 ## Club 3-2-1-Go
 
-A stripped-down three-minute sequence for casual club racing, beer-can series, and practice starts. Signals at 3:00, 2:00, 1:00, and the start. No preparatory-flag semantics, no penalty flags — just a countdown everyone can follow.
+A stripped-down three-minute sequence for casual club racing, beer-can series, and practice starts. No preparatory-flag semantics, no penalty flags — just a countdown everyone can follow.
 
-| Time to start | Signal |
-| --- | --- |
-| 3:00 | Warning |
-| 2:00 | — |
-| 1:00 | One-minute |
-| 0:00 | Start |
+| Time to start | Pattern | Voice | Signal |
+| --- | --- | --- | --- |
+| 3:00 | 1 long | Blast | Warning |
+| 2:00 | 1 long | Blast | Preparatory |
+| 1:00 | 1 long | Blast | One-minute |
+| 0:05, 0:04, 0:03, 0:02, 0:01 | 2 short each | Blast | The shared doubled final five |
+| 0:00 | 1 long + 3 short | Blast | **Start** |
+
+Club carries the doubled final five and **nothing else below the minute** — it has never had a final-minute cadence, and giving it one would be a re-voicing of its own. The last five seconds are the exception because they must mean the same thing in every sequence.
+
+Note the gun here is `1 long + 3 short` rather than the sustained blast the other sequences use.
 
 ---
 
-## Custom sequences
+## Custom
 
-The engine supports arbitrary durations with configurable intermediate cues, and it's covered by unit tests in `shared/src/test/`. What's missing is the watch-side UI to author and save one.
+Any whole number of minutes, minimum 1:00, no maximum. Choose **Custom…** in the sequence picker and set the duration on the stepper.
 
-This is the headline item for **V1.1**, along with named presets. If you're contributing and looking for a high-value first task, that UI is it — the hard part is already done and tested. See [Architecture](Architecture) for where the pieces live.
+| Time to start | Pattern |
+| --- | --- |
+| Every whole minute, from the top down to and including 1:00 | 1 long |
+| 0:50 → 0:01 | *(the shared final minute above)* |
+| 0:00 | Sustained 3 s — **the gun** |
+
+Nothing here is a new voice. The minute cue is the same `1 long` that Scholastic sounds at 1:00, and everything below the minute is the Scholastic tail bit-for-bit — so an unfamiliar duration still ends in a countdown you already race to. Only the length above the minute is yours.
+
+A 1-minute race is therefore one long blast at 1:00, the tail, and the gun. That's the minimum, and it's *why* the minimum is 1:00 rather than shorter: below a minute there is no minute cue left to sound and the tail itself would be truncated.
+
+**How it survives a process kill.** The duration lives *inside* the sequence id — a 12-minute race is `custom_12m` — because the id is the only thing persistence stores about your choice. Anything not derivable from that string could not come back after the app is killed. The same trick carries the [lead-in's](Race-Manager-Mode#3-the-signal-box-lead-in) box-alert setting.
 
 ---
 
@@ -86,25 +189,25 @@ Tap **Sync** at any point during the countdown and the timer **snaps to the near
 
 Practical example: you're 47 seconds into a five-minute sequence, showing 4:13, when the RC makes the four-minute preparatory signal. Tap Sync and the display corrects to 4:00. You've just removed 13 seconds of error.
 
+Sync moves the **anchor**, not the display — so the readout, the colour state, and every cue that hasn't fired yet all correct together. There's no separate display offset that could fall out of step.
+
+### The sync ticks are there to help you use it
+
+The five ticks running into 4:00 and 1:00 on the US Sailing sequences exist for exactly this. They give you a beat of warning *before* the mark, which is the only moment drift can still be corrected — the mark itself is already too late.
+
 ### Round-to-nearest vs round-down
 
-The default is **round to nearest**, which is the right behaviour when your error could fall either side of the signal.
-
-A **round-down** toggle is available for sailors who prefer to bias conservative — round-down can only ever leave you early to the line, never late. Exposing this as a persistent user setting is a V1.1 item; check the current build for whether it's surfaced in the UI yet.
-
-### When to use it
-
-- Every visible RC signal, as a matter of routine
-- Any time you glance at the watch and it disagrees with what the committee boat is doing
-- Immediately after recovering the app following a reboot — see [Troubleshooting & FAQ](Troubleshooting-and-FAQ)
+The default is **round to nearest**, which is right when your error could fall either side of the signal. A round-down bias — which can only ever leave you early to the line, never late — is a planned setting, not a shipped one.
 
 ### When *not* to use it
 
-Don't Sync in the final ten seconds unless you are genuinely certain of the correction. At that point a mistaken snap costs you more than the drift it fixes.
+- **In the final ten seconds**, unless you're genuinely certain of the correction. At that point a mistaken snap costs more than the drift it fixes.
+- **During a lead-in.** You can't — the button is removed, on purpose. See [Race Manager Mode](Race-Manager-Mode#sync-is-unavailable-during-a-lead-in).
 
 ---
 
 ## Related
 
+- [Race Manager Mode](Race-Manager-Mode) — the count-up clock and the signal-box lead-in
 - [Getting Started](Getting-Started) — installing and running your first sequence
-- [Architecture](Architecture) — how cues are modelled and dispatched
+- [Architecture](Architecture) — how cues are modelled, scheduled, and dispatched
