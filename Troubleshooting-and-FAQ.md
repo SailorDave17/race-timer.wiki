@@ -2,7 +2,7 @@
 
 On-water problems first, then build and deploy problems, then the known open defects.
 
-> **Read this before your first race:** [the cues are completely silent](#the-cues-are-completely-silent) is by far the most likely way a start goes wrong, it has nothing to do with the app's volume, and it is a one-tap fix once you know.
+> **Read this before your first race:** [the cues are completely silent](#the-cues-are-completely-silent) is still the most likely way a start goes wrong. Vibrate mode no longer causes it — Do Not Disturb does, and it is a one-tap fix once you know.
 
 ---
 
@@ -10,13 +10,13 @@ On-water problems first, then build and deploy problems, then the known open def
 
 ### The cues are completely silent
 
-**The watch is almost certainly in vibrate mode.**
+**Check Do Not Disturb.** As of [#95](https://github.com/SailorDave17/race-timer/issues/95), shipped 2026-08-06, that is the only case left.
 
-On at least one watch (Samsung Galaxy Watch 5 Pro, `SM-R925U`) the alarm audio stream is aliased to the notification stream, so putting the watch in vibrate mode silences the app's cues **entirely** — while the haptics keep firing normally, which is exactly what makes it hard to spot. Nothing in the app's own state looks wrong.
+Vibrate mode used to silence the app completely — on the Samsung Galaxy Watch 5 Pro (`SM-R925U`) the alarm audio stream is aliased to the notification stream, which vibrate mode mutes — while the haptics kept firing normally, so nothing looked wrong. The app now picks a stream the ringer has not muted, raises that stream for the duration of the race, and puts it back afterwards. A watch on vibrate **with the media slider at zero** now sounds every cue: measured on hardware, fourteen cues delivered, gun at 3000 ms exactly. There is no setting that can turn this off, deliberately.
 
-**Fix:** take the watch out of vibrate mode. Note that turning Do Not Disturb off does *not* help — the ringer mode is the lever, not DND.
+**Do Not Disturb is the exception.** Under DND the system refuses the volume change *silently* — it does not error, it simply does not happen — so the race runs with the cues inaudible. Turn DND off before a start. The app deliberately does not take the permission that would let it override DND, because DND is something you switch on on purpose, unlike vibrate, which is usually left on by accident.
 
-Tracked as [#95](https://github.com/SailorDave17/race-timer/issues/95) (route cues to a stream that isn't ringer-affected) and [#96](https://github.com/SailorDave17/race-timer/issues/96) (warn you before the start when cues will be silent). Until those ship, checking the ringer is on is a pre-race habit worth having.
+[#96](https://github.com/SailorDave17/race-timer/issues/96) covers warning you before the start when the app knows it could not make the cues audible.
 
 ### The screen went to sleep mid-race
 
@@ -28,9 +28,9 @@ Tracked as [#95](https://github.com/SailorDave17/race-timer/issues/95) (route cu
 
 The app drives the panel to maximum brightness whenever a race is on screen, which is a large improvement indoors and in overcast conditions.
 
-**In genuinely direct sunlight it may not be enough, and may even be worse than leaving it alone.** The override caps at the top of the *normal* brightness range — measured at 600 nits on an SM-R925U — while the same watch's automatic brightness reaches 1000 nits in a high-brightness range that no app can request. It also switches the light sensor out of the loop. Crossover is around 3000 lux; direct sun is 10,000–100,000.
+The override caps at the top of the *normal* brightness range — measured at 600 nits on an SM-R925U — while the same watch's automatic brightness can reach 1000 nits in a high-brightness range no app is allowed to request. It also takes the light sensor out of the loop, so the screen holds one steady level rather than hunting.
 
-Tracked as [#100](https://github.com/SailorDave17/race-timer/issues/100). If you're racing in hard sun and the screen looks dim, that's this.
+**That cap was tested in real, unshaded sun on 2026-08-03 and found legible at a wrist glance**, so [#100](https://github.com/SailorDave17/race-timer/issues/100) was closed with no change: peak brightness was never the binding constraint, and a steady 600 nits beats an automatic level swinging between 200 and 1000 while you are trying to read it. If the screen ever does read as illegible, contrast rather than brightness is the first suspect — [#121](https://github.com/SailorDave17/race-timer/issues/121).
 
 ### The app was killed and I reopened it
 
@@ -65,9 +65,22 @@ That's the app telling you it *ignored* a wall-clock change. The countdown is an
 
 ### The whole app rotated 180°
 
-Not a Race Timer setting — the app doesn't declare a screen orientation at all. It's a watch-level display rotation that can get stuck, with the window manager holding a rotation that contradicts its own locked value.
+Not a Race Timer setting — the app doesn't declare a screen orientation at all, and holds no permission that could change one. It's a watch-level display rotation that gets stuck, and it survives a power cycle.
 
-**Fix: reboot the watch.** Writing the setting alone is not enough; the subsystem reading it has to re-evaluate, and only a reboot reliably makes it do so. Note that wireless debugging is off after a reboot and needs re-enabling by hand.
+**Sort it out before you leave, not on the water.** The remedy needs adb from a computer, and *both* steps are required:
+
+```bash
+adb shell settings put system user_rotation 0    # persist the correct value
+adb reboot                                       # apply it
+```
+
+Confirmed on hardware 2026-08-06: after this the watch booted upright **and** stayed upright when lifted off the charger. Wireless debugging is off after a reboot and needs re-enabling by hand.
+
+**A reboot on its own does not fix it.** Measured — the watch came back up still upside down and stayed that way for about 50 minutes. The setting write is what makes the reboot work; rebooting alone just re-applies the same wrong value.
+
+If it happens at a regatta with no computer to hand: **on the charger, a tilt corrects it temporarily.** Off the charger nothing does — which is the case that matters, since a race is always undocked.
+
+Tracked as [#115](https://github.com/SailorDave17/race-timer/issues/115). What puts the watch into this state is still unknown after five sightings, so the fix above is a repair rather than a prevention — expect it to come back.
 
 ### The first cue of a race sounds slightly late
 
@@ -109,10 +122,9 @@ Worth knowing before you race on it. All are tracked:
 
 | Issue | Impact |
 | --- | --- |
-| [#95](https://github.com/SailorDave17/race-timer/issues/95) | Vibrate mode can silence cues entirely on some watches |
-| [#96](https://github.com/SailorDave17/race-timer/issues/96) | No pre-start warning when cues will be silent |
+| [#115](https://github.com/SailorDave17/race-timer/issues/115) | The watch display can stick 180° off, leaving the race screen upside down. A device fault, not the app — fix it before you leave |
+| [#96](https://github.com/SailorDave17/race-timer/issues/96) | No pre-start warning when Do Not Disturb has silenced the cues |
 | [#98](https://github.com/SailorDave17/race-timer/issues/98) | First cue's audio trails its haptic; worst on a cold process |
-| [#100](https://github.com/SailorDave17/race-timer/issues/100) | Max-brightness override caps at 600 nits and ignores the light sensor |
 | [#13](https://github.com/SailorDave17/race-timer/issues/13) | Permission and audio-failure conditions have no user-facing surface yet — the blocking-notice design exists, nothing implements it |
 | [#16](https://github.com/SailorDave17/race-timer/issues/16) | Battery drain over a full session has not been measured |
 
