@@ -143,7 +143,7 @@ One honest caveat: the **prep** stage is *not* in the id, because it isn't a cho
 
 ## Before you run a race on it
 
-- **Check the watch isn't in vibrate mode.** On some watches this silences the app's cues entirely — see [#95](https://github.com/SailorDave17/race-timer/issues/95) and [Troubleshooting](Troubleshooting-and-FAQ#the-cues-are-completely-silent). This is the single most likely way a start goes wrong.
+- **Vibrate mode no longer matters.** It used to silence the app's cues entirely on some watches, and was the single most likely way a start went wrong; [#95](https://github.com/SailorDave17/race-timer/issues/95) made the cues audible regardless. If a start is silent now, it is Do Not Disturb without notification-policy access, or the audio hardware — the app warns on both. See [Troubleshooting](Troubleshooting-and-FAQ#the-cues-are-completely-silent).
 - **Do one full dry run with the box** before the first sequence of the day, at the alert setting you'll actually use. The lead-in is the one feature where the watch and a second device have to agree, and shore is a much better place to find out they don't.
 - **The visual signal governs.** Under RRS 26 the flag is the signal and the sound is for attention. The watch is an aid to your timing, not a substitute for your own procedure.
 

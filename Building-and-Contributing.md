@@ -105,7 +105,7 @@ Open issues are on the [issues board](https://github.com/SailorDave17/race-timer
 
 | Issue | Why it blocks |
 | --- | --- |
-| [#68](https://github.com/SailorDave17/race-timer/issues/68) | AGP 8.2.2 → 8.6+ and the Gradle wrapper. `compileSdk = 35` needs AGP 8.6+, so this is a prerequisite, and it's an **ordering** problem — bump `distributionUrl` by hand *first*, then run the wrapper task, or configuration fails and you can't run it at all |
+| [#68](https://github.com/SailorDave17/race-timer/issues/68) — **shipped** | AGP 8.2.2 → 8.6.1 and the Gradle wrapper to 8.9. `compileSdk = 35` needed AGP 8.6+, so this was the prerequisite for [#69](https://github.com/SailorDave17/race-timer/issues/69). Kept here for the **ordering** trap it recorded, which applies to the next bump too — raise `distributionUrl` by hand *first*, then run the wrapper task, or configuration fails and you cannot run it at all |
 | [#69](https://github.com/SailorDave17/race-timer/issues/69) | `compileSdk`/`targetSdk` 35, required by **2026-08-31** to keep shipping updates. Wear OS is a carve-out from the general Play target-API rule; the weaker API-34 rule you'll find first doesn't apply |
 | [#70](https://github.com/SailorDave17/race-timer/issues/70)–[#81](https://github.com/SailorDave17/race-timer/issues/81) | Release build, keystore, icons, listing, screenshots, privacy policy, declarations |
 

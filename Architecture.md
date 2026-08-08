@@ -234,7 +234,7 @@ One general lesson is baked into Tier 1's implementation. A self-clearing notice
 | Layer | Technology |
 | --- | --- |
 | Language | Kotlin 1.9.22 |
-| Build | Gradle 8.4 / AGP 8.2.2 |
+| Build | Gradle 8.9 / AGP 8.6.1 |
 | Watch UI | Jetpack Compose for Wear OS 1.3 |
 | Navigation | Wear Compose Navigation |
 | Timing | `SystemClock.elapsedRealtimeNanos()` (monotonic) |
@@ -244,7 +244,7 @@ One general lesson is baked into Tier 1's implementation. A self-clearing notice
 | Min SDK | 30 (Wear OS 3.5 / Android 11) |
 | Compile / Target SDK | 34 |
 
-`compileSdk`/`targetSdk` must reach **35 before 2026-08-31** to stay updatable on Play ([#69](https://github.com/SailorDave17/race-timer/issues/69)), which requires the AGP 8.2.2 → 8.6+ bump first ([#68](https://github.com/SailorDave17/race-timer/issues/68)).
+`compileSdk`/`targetSdk` reached **35** ahead of the 2026-08-31 Wear OS deadline ([#69](https://github.com/SailorDave17/race-timer/issues/69), closed), after the AGP 8.2.2 → 8.6.1 bump it required ([#68](https://github.com/SailorDave17/race-timer/issues/68), closed). Both are done; the deadline is met.
 
 ---
 

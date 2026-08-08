@@ -32,7 +32,7 @@ Enabling ADB on a Wear OS watch: **Settings → System → About → Build numbe
 
 Two checks worth making habitual, in this order:
 
-1. **Take the watch out of vibrate mode.** On some watches vibrate mode silences the app's cues completely — the haptics still fire, so it isn't obvious until the start you needed the sound for ([#95](https://github.com/SailorDave17/race-timer/issues/95)).
+1. **Vibrate mode is fine.** It used to silence the app's cues completely on some watches, which was not obvious until the start you needed the sound for. [#95](https://github.com/SailorDave17/race-timer/issues/95) fixed that: cues are now played on a channel vibrate mode does not mute, so you no longer have to remember this before a race. Two cases can still leave you on haptics alone — Do Not Disturb where the app has not been granted notification-policy access, and outright audio-hardware failure — and the app warns you about both ([#96](https://github.com/SailorDave17/race-timer/issues/96)).
 2. **Check the battery.** A foreground service with the screen held on for a full sequence is not free, and a dead watch at the warning signal helps nobody.
 
 ## Your first sequence

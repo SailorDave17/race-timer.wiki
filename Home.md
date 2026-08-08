@@ -35,7 +35,7 @@ It also runs the other side of the start line. **Race-manager modes** are voiced
 
 ## At a glance
 
-- **Platform:** Wear OS 3.5+ (Android 11, min SDK 30), compile and target SDK 34
+- **Platform:** Wear OS 3.5+ (Android 11, min SDK 30), compile and target SDK 35
 - **Language:** Kotlin 1.9.22, Jetpack Compose for Wear OS 1.3
 - **Timing source:** `SystemClock.elapsedRealtimeNanos()` — monotonic, immune to NTP and wall-clock changes
 - **Cue audio:** each cue rendered to PCM and played as one `AudioTrack` buffer, so blast lengths are exact
@@ -59,7 +59,7 @@ Feature-complete for its own use and running on hardware. The current push is **
 | --- | --- |
 | **Shipped** | Six sequences including both race-manager modes, signal-box lead-in, Sync, rendered cue audio, scheduled cues, foreground service, screen policy, restore-after-kill |
 | **Play internal testing** ([#66](https://github.com/SailorDave17/race-timer/issues/66)) | Developer account, upload keystore, icon set, store listing and screenshots, privacy policy, App content declarations, first internal build |
-| **Blocking that** | `compileSdk`/`targetSdk` 35 before the **2026-08-31** Wear OS deadline ([#69](https://github.com/SailorDave17/race-timer/issues/69)), which needs the AGP 8.2.2 → 8.6+ toolchain bump first ([#68](https://github.com/SailorDave17/race-timer/issues/68)) |
+| **Blocking that** | Nothing on the toolchain. Both prerequisites shipped: the AGP 8.2.2 → 8.6.1 / Gradle 8.9 bump ([#68](https://github.com/SailorDave17/race-timer/issues/68), closed) and `compileSdk`/`targetSdk` 35 ahead of the **2026-08-31** Wear OS deadline ([#69](https://github.com/SailorDave17/race-timer/issues/69), closed) |
 | **Later** | Named custom presets, round-down sync toggle, Wear Tile + complication, phone companion, rolling and chained starts |
 
 Known open defects worth knowing before you race on it are listed in [Troubleshooting & FAQ](Troubleshooting-and-FAQ#known-open-defects).
