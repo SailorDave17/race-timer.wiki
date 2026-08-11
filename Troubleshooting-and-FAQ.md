@@ -82,6 +82,8 @@ If it happens at a regatta with no computer to hand: **on the charger, a tilt co
 
 Tracked as [#115](https://github.com/SailorDave17/race-timer/issues/115). What puts the watch into this state is still unknown after five sightings, so the fix above is a repair rather than a prevention — expect it to come back.
 
+> **This may not affect a normally-installed watch at all.** Every sighting so far has been on the development watch — one with wireless ADB debugging switched on — and it has never been seen on a watch with no computer attached. The current suspicion is that the debugging connection is what causes it. [#147](https://github.com/SailorDave17/race-timer/issues/147) is checking that on a watch installed from Play with debugging off. If your watch has never been connected to a computer for development and you see this, please say so on #147 — that observation is exactly what is missing.
+
 ### The first cue of a race sounds slightly late
 
 The first cue's audio can trail its own haptic — by around 190 ms normally, and up to ~580 ms on the very first race after launching the app. Every cue after it is fine.
