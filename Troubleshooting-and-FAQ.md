@@ -144,7 +144,9 @@ Not yet. [Epic #66](https://github.com/SailorDave17/race-timer/issues/66) is the
 It runs on hardware and the timing core is covered by a JVM test suite CI runs on every change. But it's an aid: under the Racing Rules of Sailing the Race Committee's **visual** signals are definitive and sound signals are only for attention. Sail the flags, not the watch. And check the ringer isn't muted before you rely on the audio.
 
 **Why does the timer sound different from the horn?**
-On sailor sequences, deliberately. RRS 26 signals are long horn blasts, but you can't count one 500 ms buzz against another without looking at your wrist. The sailor sequences are re-voiced in short blasts, with the procedurally important cues doubled. The race-manager sequences keep the long blasts, because there you're *sounding* the signals rather than counting them. See [Race Sequences](Race-Sequences#us-sailing-5-4-1-go-rrs-26).
+Deliberately, and less than it used to. On US Sailing the blast *lengths* now match the horn — long above the minute, where the committee is signalling; short below it, where you're counting down. What still differs is the **count**: the three marks that move a flag (5:00, 4:00, 1:00) are doubled so you can tell them from the plain reminders at 3:00 and 2:00, where RRS 26 sounds one signal at each. The race-manager sequences drop the doubling and sound a single long at each mark, matching a real horn schedule, because there you're *sounding* the signals rather than reading them off your wrist.
+
+US Sailing was short blasts throughout until [#117](https://github.com/SailorDave17/race-timer/issues/117) — that changed after sailing it. See [Race Sequences](Race-Sequences#us-sailing-5-4-1-go-rrs-26).
 
 **What are the five quick light ticks?**
 Sync ticks, counting *into* a signal. They give you a beat of warning before the mark — the only moment drift can still be corrected. They're deliberately shorter and weaker than any real blast so they can't be mistaken for one, even with the speaker off.

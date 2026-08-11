@@ -57,19 +57,23 @@ The standard five-minute sequence under Racing Rules of Sailing rule 26 — what
 
 | Time to start | Pattern | Voice | Signal |
 | --- | --- | --- | --- |
-| 5:00 | 1 short | Blast | Warning — class flag up |
+| 5:00 | **2 long** | Blast | Warning — class flag up |
 | 4:05 → 4:01 | 1 tick per second | Sync | Counting into the prep signal |
-| 4:00 | **2 short** | Blast | Preparatory — P/I/Z/U flag up |
-| 3:00 | 1 short | Blast | 3 minutes |
-| 2:00 | 1 short | Blast | 2 minutes |
+| 4:00 | **2 long** | Blast | Preparatory — P/I/Z/U flag up |
+| 3:00 | 1 long | Blast | 3 minutes |
+| 2:00 | 1 long | Blast | 2 minutes |
 | 1:05 → 1:01 | 1 tick per second | Sync | Counting into the one-minute signal |
-| 1:00 | **2 short** | Blast | One-minute — prep flag down |
+| 1:00 | **2 long** | Blast | One-minute — prep flag down |
 | 0:50 → 0:01 | *(the shared final minute above)* | Blast | |
 | 0:00 | Sustained 3 s | Blast | **Start** |
 
-**Why it's all short blasts.** RRS 26 signals are long horn blasts, but a sailor cannot count a 500 ms buzz against another 500 ms buzz without looking at the watch — which is exactly what you cannot spare attention for on the rail. So this sequence is re-voiced for the wrist. The two cues that matter *procedurally* — prep up at 4:00 and prep down at 1:00 — are **doubled**, so they stand out from the plain minute ticks around them.
+**Long above the minute, short below it.** That is the whole grammar: a long blast is a signal the committee is sounding, a short one is the wrist counting, and a sync tick is neither. The three marks that move a flag — warning at 5:00, prep up at 4:00, prep down at 1:00 — are **doubled**, so they stand apart from the plain minute reminders at 3:00 and 2:00 that only tell you the time. The shared final minute below 1:00 stays short throughout: down there you are counting, not being signalled.
 
-The committee-side version keeps the long blasts, because a race manager is sounding them rather than counting them. See [US Sailing — Race Manager](#us-sailing--race-manager).
+RRS 26 sounds one signal at each mark, so the doubling is a re-voicing for the wrist rather than a transcription of the rule.
+
+**This changed in [#117](https://github.com/SailorDave17/race-timer/issues/117).** The sequence was short blasts throughout until then, on the reasoning that a sailor cannot count one 500 ms buzz against another without looking. Sailing it settled that the other way: the minute signals sounded too short on the water, and 5:00 sounding like a plain minute tick rather than the warning signal was part of why.
+
+The committee-side version sounds **1 long** at its three signals — matching the iStart manual's Rule 26 horn schedule, because a race manager is sounding the signals rather than reading them off the wrist. See [US Sailing — Race Manager](#us-sailing--race-manager).
 
 Notes for the rail:
 

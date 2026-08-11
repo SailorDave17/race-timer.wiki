@@ -15,11 +15,11 @@ Three things make these different from a sailor's countdown, and all three follo
 
 ## 1. Re-voiced for sounding, not counting
 
-A sailor's sequence is voiced for the wrist. Short blasts throughout, because you cannot count one 500 ms buzz against another without looking at the watch, and looking at the watch is what you can't spare on the rail.
+A sailor's sequence is voiced for reading off the wrist: the marks that move a flag are **doubled** so they can be told apart from the ones that merely report the time, and it keeps cross-check ticks a committee has no use for. On US Sailing that means long blasts above the minute and short ones below it, with 5:00, 4:00 and 1:00 doubled.
 
-A race manager has the opposite problem. You are *making* the sounds, so the wrist should match what your horn is doing rather than translate it:
+A race manager has the opposite problem. You are *making* the sounds, so the wrist should match what your horn is doing rather than be re-voiced for reading:
 
-- **Long blasts at the marks the horn sounds.** US Sailing — Race Manager gives 1 long at 5:00, 4:00 and 1:00, where the sailor version gives 1 short, 2 short and 2 short.
+- **One long at the marks the horn sounds.** US Sailing — Race Manager gives 1 long at 5:00, 4:00 and 1:00, where the sailor version doubles all three to 2 long. The **count** is what separates them, not the blast length — until [#117](https://github.com/SailorDave17/race-timer/issues/117) the sailor side sounded 1 short, 2 short and 2 short, and the length separated them too.
 - **Silence at the cross-check marks.** No 3:00 or 2:00 on US Sailing; no 0:50 or 0:40 on Scholastic. Those exist for a sailor checking their watch against you — and you are the reference, so there is nothing to check against.
 - **No doubled final five** on Scholastic — Race Manager. The doubled pulse is a phase-change signal for a sailor counting down on the line. You are running your own countdown by ear.
 
