@@ -24,34 +24,62 @@ The default branch is **`develop`**, and it is also the integration branch — b
 ## Gradle tasks
 
 ```bash
-# Run shared-module unit tests (JVM only — no device or emulator needed)
+# Shared timing engine — JVM only, no device or emulator needed
 ./gradlew :shared:test
 
-# Build the Wear OS debug APK
+# Wear OS: unit tests, then the debug APK
+./gradlew :wear:testDebugUnitTest
 ./gradlew :wear:assembleDebug
 
-# Install on a connected Wear OS device or emulator
+# Phone: unit tests, then the debug APK
+./gradlew :phone:testDebugUnitTest
+./gradlew :phone:assembleDebug
+
+# The release bundle — this is where R8 runs
+./gradlew :wear:bundleRelease
+
+# Install on a connected device or emulator
 ./gradlew :wear:installDebug
+./gradlew :phone:installDebug
 ```
 
-`:shared:test` is the fast feedback loop. Because the timer engine has no Android dependency, the entire timing core — sequences, cue scheduling, sync rounding, waveform rendering, restore rules, screen policy — runs on the JVM in seconds. Run it before every commit; it will catch far more than the emulator will.
+There are **four** Gradle modules, not the two this section described until #246: `shared` (the pure-JVM timing engine), `shared-android` (the audio and haptic leaf managers, shared by both apps), `wear` (the watch app), and `phone` (the companion). `./gradlew projects` is the answer that cannot go stale; the list in this sentence can.
+
+`:shared:test` is the fast feedback loop. Because the timer engine has no Android dependency, the entire timing core — sequences, cue scheduling, sync rounding, waveform rendering, restore rules, screen policy — runs on the JVM in seconds. Run it before every commit — or run [the local gate](#the-local-gate), which runs it for you along with the watch module's.
 
 ## CI
 
-[`.github/workflows/ci.yml`](https://github.com/SailorDave17/race-timer/blob/develop/.github/workflows/ci.yml) runs on every push and pull request to `develop` and `main`. The gate is exactly two steps:
+[`.github/workflows/ci.yml`](https://github.com/SailorDave17/race-timer/blob/develop/.github/workflows/ci.yml) runs on every push and pull request to `develop` and `main`.
 
-```
-./gradlew :shared:test
-./gradlew :wear:assembleDebug
-```
+**Read the step list off that file, not off this page.** This section used to enumerate it, and had fallen four steps behind: `:wear:bundleRelease` joined the gate in #129, the two `:phone` steps in #197, and `:wear:testDebugUnitTest` in #160, while this page still said the gate was two commands and that there was no `wear` test task. None of that failed loudly — see [Why this page drifts](#why-this-page-drifts) — so the enumeration is gone rather than corrected a fifth time.
 
-Notes on the workflow, since they explain some non-obvious choices:
+What the workflow file does not explain about itself:
 
 - **Two JDKs are installed, 8 and 17.** AGP needs 17; `:shared` declares a JVM 8 toolchain. 17 is listed last so it becomes `JAVA_HOME` and runs Gradle itself, and `-Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64` points Gradle at the other.
 - **`validate-wrappers: true`.** The wrapper jar is a binary committed to the repo, so it's checked against published Gradle checksums on every run rather than trusted.
-- The test report uploads **on failure only** — failure is when it's worth reading. The debug APK uploads every run.
+- **Robolectric's `android-all` jars get their own cache step.** They land in `~/.m2`, outside the Gradle caches the setup action restores, and two modules now pull them — so an uncached runner would download about 100 MB before either test step could start.
+- **The release bundle is built, and built unsigned.** That step is where R8 runs, so shrinker breakage fails the run instead of surfacing whenever somebody next builds a release by hand — which is how it surfaced the first time. CI has no `keystore.properties`, so the bundle is unsigned and no secret reaches the runner.
+- Test reports upload **on failure only** — failure is when they're worth reading. The debug APKs upload every run.
 
-There is **no lint step** and no `wear` test task; the two commands above are the whole gate.
+There is **no lint step.** That is a deliberate decision (2026-08-02), not an omission waiting to be fixed, and it is worth knowing what it costs: a colour or a constant duplicated across modules is caught by review or not at all.
+
+### The local gate
+
+`githooks/pre-push` refuses a push to `develop`, `main` or `master` outright — no check can earn one, because those branches are entered by a pull request merged in the GitHub UI. This repo grants no branch a direct push, so on any other branch the hook exits without running anything. **The checks run on a hand run**, and that is the gate to use before committing:
+
+```bash
+git config core.hooksPath githooks   # once per clone, then verify:
+git config core.hooksPath            # must print: githooks
+
+sh githooks/pre-push                 # the gate
+```
+
+The commands are one per line in [`githooks/checks`](https://github.com/SailorDave17/race-timer/blob/develop/githooks/checks), with a comment beside each saying why it is or is not there. They are deliberately a subset of CI — the fast test tasks, not the assemble and bundle steps, because a gate slow enough to be worth skipping gets skipped.
+
+Two things about it are worth being told rather than discovering:
+
+- **`core.hooksPath` lives in `.git/config`, which is not tracked.** A fresh clone runs none of this and produces no error and no output — every push simply succeeds, exactly as it would with the hook working and the checks passing. Verify by printing the config, never by pushing, because a successful push is what both states look like.
+- **The hand run only became real on 2026-08-14 (#160).** This repo was carrying a copy of the hook from before hand-run support existed, and `sh githooks/pre-push` fell straight through it — printing nothing, running nothing, exiting 0. For a week the documented gate reported success without checking anything.
 
 > **Watch out for a stale Gradle file-watcher.** It can report `BUILD SUCCESSFUL` on a suite it never compiled — `compileTestKotlin UP-TO-DATE` on a file edited seconds earlier. If a test result looks too good, re-run with `--no-watch-fs --rerun-tasks` and confirm execution from the test-results XML. This is the failure mode to fear, because it fails with a *pass*.
 
@@ -116,6 +144,22 @@ Open issues are on the [issues board](https://github.com/SailorDave17/race-timer
 - [#16](https://github.com/SailorDave17/race-timer/issues/16) — battery baseline over a full session. Nothing has measured it.
 
 Further out: named custom presets, a round-down sync toggle, a Wear Tile and complication, and rolling/chained starts.
+
+## Why this page drifts
+
+**This wiki is a separate git repository** — `https://github.com/SailorDave17/race-timer.wiki.git`. Not a branch of the main repo, not a directory in it, not a submodule. Nothing that catches drift in the code can reach it: it appears in no `git status`, no pull-request diff, no CI run and no review, and there is no pull-request flow for it at all. The only way to change a page is to clone that repo and push.
+
+That asymmetry is the whole explanation for this page having gone four steps stale about a gate that is verified on every single push, and it is why it will happen again. Two habits are worth more than a promise to remember:
+
+- **Prefer a link to a copy.** Where the repo already holds the truth — the workflow file, `githooks/checks`, `README.md`, `docs/` — link to it rather than restating it here. A link cannot be stale about a step count.
+- **Check the wiki explicitly whenever docs are in scope.** "Update the docs" does not reach it, and a clean `git status` in the main repo is not evidence about it.
+
+```bash
+git clone https://github.com/SailorDave17/race-timer.wiki.git
+cd race-timer.wiki
+# edit, then publish — there is no review step, so read it twice
+git push origin master
+```
 
 ## Related
 
