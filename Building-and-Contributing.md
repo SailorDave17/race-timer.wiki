@@ -143,7 +143,7 @@ Open issues are on the [issues board](https://github.com/SailorDave17/race-timer
 - [#13](https://github.com/SailorDave17/race-timer/issues/13) — the Tier 2 blocking-notice surface. The design is already written in `docs/message-surface.md`, including a per-condition tier assignment, so this is implementation against a spec.
 - [#16](https://github.com/SailorDave17/race-timer/issues/16) — battery baseline over a full session. Nothing has measured it.
 
-Further out: named custom presets, a round-down sync toggle, a Wear Tile and complication, and rolling/chained starts.
+Further out: named custom presets, a Wear Tile and complication, and rolling/chained starts.
 
 ## Why this page drifts
 

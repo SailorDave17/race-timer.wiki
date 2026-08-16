@@ -189,9 +189,11 @@ You start your timer when you see the RC's flag. Between the flag reaching the t
 
 ### What it does
 
-Tap **Sync** at any point during the countdown and the timer **snaps to the nearest whole minute**. Because you only ever tap it near a signal, "nearest whole minute" resolves to "the minute the RC just signalled," and your accumulated lag disappears.
+Tap **Sync** at any point during the countdown and the timer **snaps to a whole minute**. Which minute is decided on the assumption you tapped on the signal — on it, or a fraction late, but never before it. If the display is within ten seconds of a whole minute it rounds **up** to that minute; any further and the watch is taken to be carrying time the sequence has already spent, so it snaps **down** to the minute below. Either way your accumulated lag disappears.
 
 Practical example: you're 47 seconds into a five-minute sequence, showing 4:13, when the RC makes the four-minute preparatory signal. Tap Sync and the display corrects to 4:00. You've just removed 13 seconds of error.
+
+And the other way: if your watch had run slightly fast and showed 3:55 at that same signal, Sync **adds** five seconds and puts you back on 4:00. That is the ten-second window at work — it is there for the gap between the flag and your thumb, which is the only reason a correct watch ever reads below the mark.
 
 Sync moves the **anchor**, not the display — so the readout, the colour state, and every cue that hasn't fired yet all correct together. There's no separate display offset that could fall out of step.
 
@@ -199,9 +201,13 @@ Sync moves the **anchor**, not the display — so the readout, the colour state,
 
 The five ticks running into 4:00 and 1:00 on the US Sailing sequences exist for exactly this. They give you a beat of warning *before* the mark, which is the only moment drift can still be corrected — the mark itself is already too late.
 
-### Round-to-nearest vs round-down
+### Why it isn't round-to-nearest
 
-The default is **round to nearest**, which is right when your error could fall either side of the signal. A round-down bias — which can only ever leave you early to the line, never late — is a planned setting, not a shipped one.
+Until [#150](https://github.com/SailorDave17/race-timer/issues/150) the snap went to whichever minute was closer. That quietly assumed you might have tapped up to half a minute *before* the signal — which nobody does, because you cannot tap a flag you have not seen yet. It also could not correct an error larger than thirty seconds at all.
+
+The rule above replaces both halves: ten seconds of upward correction for the lag between the flag and your thumb, and flooring for everything else. There is no round-down toggle and no longer anything for one to do.
+
+The one thing Sync cannot rescue is a watch running more than ten seconds **ahead** of the sequence. Nothing in a single tap tells that apart from a watch running fifty seconds behind, and only one of those two actually happens.
 
 ### When *not* to use it
 

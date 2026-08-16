@@ -41,7 +41,7 @@ Two checks worth making habitual, in this order:
 2. **Pick your sequence.** Tap the sequence name at the top to open the picker. There are five built-ins plus **Custom…** — see [Race Sequences](Race-Sequences) for what each one does. If you're running the start rather than sailing it, pick one of the two **Race Manager** modes and read [Race Manager Mode](Race-Manager-Mode) first.
 3. **Start on the warning signal.** Tap **Start** the instant the RC raises the warning flag — the flag, not the horn. The horn is only for attention; the flag is what counts.
 4. **Listen for the ticks.** On the US Sailing sequences you get five quick, light ticks running into the 4:00 and 1:00 signals. They're your cue to have a thumb ready.
-5. **Sync as you go.** Every time the RC makes a signal you can see, tap **Sync**. The timer snaps to the nearest whole minute, absorbing whatever lag crept in between the flag going up and your thumb landing.
+5. **Sync as you go.** Every time the RC makes a signal you can see, tap **Sync**. The timer snaps to a whole minute — up to the minute just signalled if you are within ten seconds of it, down to the minute below otherwise — absorbing whatever lag crept in between the flag going up and your thumb landing.
 6. **Sail the start.** The watch buzzes each cue, the background runs amber then red, and at zero you get a sustained blast and a green screen.
 
 ## Reading the screen
