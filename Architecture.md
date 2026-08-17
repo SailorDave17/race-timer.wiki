@@ -4,43 +4,28 @@ How Race Timer is put together, and why the timing parts are built the way they 
 
 ## Module layout
 
-Two Gradle modules, with a hard dependency direction: `wear` depends on `shared`, never the reverse.
+**Four Gradle modules.** This page deliberately no longer draws the tree — module boundaries change
+in pull requests that no wiki diff will ever show, and the copy that used to live here was two
+modules out of date for months while reading as maintained. The answers that cannot go stale:
 
-```
-race-timer/
-├── shared/           # Pure Kotlin — no Android dependency, JVM-testable
-│   └── src/
-│       ├── main/kotlin/com/racetimer/shared/
-│       │   ├── RaceSequence.kt   — cue/sequence models, the six built-in sequences
-│       │   ├── TimerEngine.kt    — monotonic engine, sync, state machine, persistence
-│       │   ├── LeadIn.kt         — the two-stage signal-box run-up and its id encoding
-│       │   ├── CueTiming.kt      — blast/tick/prompt durations, shared by both channels
-│       │   ├── CueWaveform.kt    — a cue rendered to PCM
-│       │   ├── ScreenPolicy.kt   — keep-awake and max-brightness, per timer state
-│       │   ├── RestorePlan.kt    — what a saved race may be restored to, and when
-│       │   ├── CountdownFormat.kt— MM:SS and H:MM:SS rendering
-│       │   └── BannerLayout.kt   — notice geometry inside a round screen
-│       └── test/                 — JVM unit tests, no device required
-└── wear/             # Wear OS standalone app
-    └── src/main/
-        ├── kotlin/com/racetimer/wear/
-        │   ├── MainActivity.kt         — Compose UI, service binding, screen policy
-        │   ├── TimerService.kt         — foreground service, cue scheduling, feedback
-        │   ├── HapticManager.kt        — cue → VibrationEffect waveform
-        │   ├── ToneManager.kt          — cue → rendered AudioTrack buffer
-        │   ├── SystemMonotonicClock.kt — the engine's clock, on Android
-        │   ├── RaceTimerApplication.kt — notification channel creation
-        │   └── ui/
-        │       ├── Theme.kt
-        │       ├── TimerScreen.kt            — countdown face
-        │       ├── SequencePickerScreen.kt
-        │       ├── CustomDurationScreen.kt   — whole-minute stepper for Custom
-        │       ├── LeadInPickerScreen.kt     — box-alert presets
-        │       └── LeadInDurationScreen.kt   — dialled box-alert value
-        └── res/
-```
+- [`settings.gradle.kts`](https://github.com/SailorDave17/race-timer/blob/develop/settings.gradle.kts) — which modules exist
+- `./gradlew projects` — the same list, resolved by the build
+- each module's `build.gradle.kts` — what it depends on
 
-The split is deliberate and worth preserving. Keeping `shared` free of Android types is what lets the entire timing core be tested on the JVM in milliseconds, with no emulator, no device, and no flaky instrumentation. Any change that would drag a Compose or Android UI dependency into `shared` should be treated as a design smell — push the UI concern up into `wear` instead.
+What is worth stating here is the **shape**, because it is a design rule rather than a fact about the
+current file layout:
+
+- `shared` is pure Kotlin with no Android dependency, so the entire timing core is JVM-testable in
+  milliseconds — no emulator, no device, no flaky instrumentation.
+- `shared-android` holds the leaf managers that must touch the platform (the audio and haptic path).
+  It exposes `shared` onward to whatever depends on it.
+- `wear` and `phone` are the two app modules. Both depend on `shared` and `shared-android`; **neither
+  depends on the other**, which `phone`'s `ModuleBoundaryTest` asserts in both directions rather than
+  leaving to review.
+
+The dependency direction is one-way and worth preserving. Any change that would drag a Compose or
+Android UI dependency into `shared` should be treated as a design smell — push the UI concern up into
+the app module instead.
 
 ### `shared/` is also where duplicated rules go to be made assertable
 
@@ -52,7 +37,8 @@ Several files in `shared/` are there for a second reason, and it isn't reuse. Th
 
 Both policy functions use an exhaustive `when` with no `else`, so adding a `TimerState` fails the build until someone decides what the screen should do for it.
 
-`shared` is also the seam through which a future phone companion would reuse the engine unchanged.
+`shared` is the seam through which the phone companion reuses the engine unchanged — that was
+speculative when this page was written and shipped in #197.
 
 ---
 
