@@ -37,7 +37,7 @@ Several files in `shared/` are there for a second reason, and it isn't reuse. Th
 
 Both policy functions use an exhaustive `when` with no `else`, so adding a `TimerState` fails the build until someone decides what the screen should do for it.
 
-`shared` is the seam through which the phone companion reuses the engine unchanged — that was
+`shared` is the seam through which the phone app reuses the engine unchanged — that was
 speculative when this page was written and shipped in #197.
 
 ---
@@ -220,7 +220,7 @@ One general lesson is baked into Tier 1's implementation. A self-clearing notice
 | Layer | Technology |
 | --- | --- |
 | Language | Kotlin 1.9.22 |
-| Build | Gradle 8.9 / AGP 8.6.1 |
+| Build | Gradle 8.13 / AGP 8.13.2 ([#192](https://github.com/SailorDave17/race-timer/issues/192)) |
 | Watch UI | Jetpack Compose for Wear OS 1.3 |
 | Navigation | Wear Compose Navigation |
 | Timing | `SystemClock.elapsedRealtimeNanos()` (monotonic) |
@@ -228,9 +228,9 @@ One general lesson is baked into Tier 1's implementation. A self-clearing notice
 | Background | Android `ForegroundService` (`specialUse`) + Wear `OngoingActivity` |
 | State | `SharedPreferences` (boot-anchored gun snapshot) |
 | Min SDK | 30 (Wear OS 3.5 / Android 11) |
-| Compile / Target SDK | 34 |
+| Compile / Target SDK | 35 (wear, shared-android) / 36 (phone, [#261](https://github.com/SailorDave17/race-timer/issues/261)) |
 
-`compileSdk`/`targetSdk` reached **35** ahead of the 2026-08-31 Wear OS deadline ([#69](https://github.com/SailorDave17/race-timer/issues/69), closed), after the AGP 8.2.2 → 8.6.1 bump it required ([#68](https://github.com/SailorDave17/race-timer/issues/68), closed). Both are done; the deadline is met.
+`compileSdk`/`targetSdk` reached **35** ahead of the 2026-08-31 Wear OS deadline ([#69](https://github.com/SailorDave17/race-timer/issues/69), closed), after the AGP 8.2.2 → 8.6.1 bump it required ([#68](https://github.com/SailorDave17/race-timer/issues/68), closed); the toolchain has since moved on to Gradle 8.13 / AGP 8.13.2 ([#192](https://github.com/SailorDave17/race-timer/issues/192)) and the phone module to SDK 36 ([#261](https://github.com/SailorDave17/race-timer/issues/261)).
 
 ---
 

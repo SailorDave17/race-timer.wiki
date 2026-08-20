@@ -43,7 +43,7 @@ The default branch is **`develop`**, and it is also the integration branch — b
 ./gradlew :phone:installDebug
 ```
 
-There are **four** Gradle modules, not the two this section described until #246: `shared` (the pure-JVM timing engine), `shared-android` (the audio and haptic leaf managers, shared by both apps), `wear` (the watch app), and `phone` (the companion). `./gradlew projects` is the answer that cannot go stale; the list in this sentence can.
+There are **four** Gradle modules, not the two this section described until #246: `shared` (the pure-JVM timing engine), `shared-android` (the audio and haptic leaf managers, shared by both apps), `wear` (the watch app), and `phone` (the standalone phone app). `./gradlew projects` is the answer that cannot go stale; the list in this sentence can.
 
 `:shared:test` is the fast feedback loop. Because the timer engine has no Android dependency, the entire timing core — sequences, cue scheduling, sync rounding, waveform rendering, restore rules, screen policy — runs on the JVM in seconds. Run it before every commit — or run [the local gate](#the-local-gate), which runs it for you along with the watch module's.
 
@@ -55,10 +55,10 @@ There are **four** Gradle modules, not the two this section described until #246
 
 What the workflow file does not explain about itself:
 
-- **Two JDKs are installed, 8 and 17.** AGP needs 17; `:shared` declares a JVM 8 toolchain. 17 is listed last so it becomes `JAVA_HOME` and runs Gradle itself, and `-Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64` points Gradle at the other.
+- **Three JDKs are installed: 8, 21 and 17.** AGP needs 17; `:shared` declares a JVM 8 toolchain; `:phone`'s unit tests launch on 21 (Robolectric at SDK 36 requires it — [#275](https://github.com/SailorDave17/race-timer/issues/275)). 17 is listed last so it becomes `JAVA_HOME` and runs Gradle itself; `-Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64` points Gradle at the JVM-8 toolchain, and the `:phone` test step alone adds `JAVA_HOME_21_X64`.
 - **`validate-wrappers: true`.** The wrapper jar is a binary committed to the repo, so it's checked against published Gradle checksums on every run rather than trusted.
 - **Robolectric's `android-all` jars get their own cache step.** They land in `~/.m2`, outside the Gradle caches the setup action restores, and two modules now pull them — so an uncached runner would download about 100 MB before either test step could start.
-- **The release bundle is built, and built unsigned.** That step is where R8 runs, so shrinker breakage fails the run instead of surfacing whenever somebody next builds a release by hand — which is how it surfaced the first time. CI has no `keystore.properties`, so the bundle is unsigned and no secret reaches the runner.
+- **The release bundle is built, and built unsigned — in this workflow.** That step is where R8 runs, so shrinker breakage fails the run instead of surfacing whenever somebody next builds a release by hand — which is how it surfaced the first time. The PR-gate workflow has no `keystore.properties`, so its bundle is unsigned and no secret reaches that runner. Since [#81](https://github.com/SailorDave17/race-timer/issues/81) shipped (PRs [#270](https://github.com/SailorDave17/race-timer/pull/270)/[#271](https://github.com/SailorDave17/race-timer/pull/271)), the separate `release.yml` — tag-triggered or run by hand — is the deliberate exception: it materialises the upload keystore from four repo secrets outside the checkout, asserts the certificate fingerprint against `docs/release-signing.md` before Play is touched, and publishes the signed bundle to the Play internal-testing track.
 - Test reports upload **on failure only** — failure is when they're worth reading. The debug APKs upload every run.
 
 There is **no lint step.** That is a deliberate decision (2026-08-02), not an omission waiting to be fixed, and it is worth knowing what it costs: a colour or a constant duplicated across modules is caught by review or not at all.

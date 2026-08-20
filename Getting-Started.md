@@ -46,7 +46,7 @@ Two checks worth making habitual, in this order:
 
 ## Reading the screen
 
-The countdown face is a single large **MM:SS** readout, driven to maximum panel brightness while a race is on screen and sized to be legible through spray. The background colour carries the state:
+The countdown face is a single large **MM:SS** readout, sized to be legible through spray and driven to maximum panel brightness while a race is on screen in ordinary light — in bright sun (above ~3,000 lux) the override is released so automatic brightness can reach the panel's sunlight range, which the forced maximum cannot ([#12](https://github.com/SailorDave17/race-timer/issues/12)). The background colour carries the state:
 
 | Colour | Meaning |
 | --- | --- |

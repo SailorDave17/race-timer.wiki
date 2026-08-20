@@ -35,7 +35,7 @@ It also runs the other side of the start line. **Race-manager modes** are voiced
 
 ## At a glance
 
-- **Platform:** Wear OS 3.5+ (Android 11, min SDK 30), compile and target SDK 35
+- **Platform:** Wear OS 3.5+ (Android 11, min SDK 30), compile and target SDK 35 (watch) / 36 (phone, [#261](https://github.com/SailorDave17/race-timer/issues/261))
 - **Language:** Kotlin 1.9.22, Jetpack Compose for Wear OS 1.3
 - **Timing source:** `SystemClock.elapsedRealtimeNanos()` — monotonic, immune to NTP and wall-clock changes
 - **Cue audio:** each cue rendered to PCM and played as one `AudioTrack` buffer, so blast lengths are exact
@@ -49,7 +49,7 @@ It also runs the other side of the start line. **Race-manager modes** are voiced
 3. **One tap to correct.** Human reaction time to a flag is a real error source, so correcting it is a single large button, not a menu.
 4. **A tick is never a signal.** Cues counting *into* a mark are deliberately unlike the mark itself — shorter, lighter, on their own voice — because a sailor mistaking one for the other is the worst failure this app could have.
 5. **Never substitute silently.** A sequence that cannot be resolved fails loudly and says so on screen. Falling back to a plausible default is how a saved Custom race came back as a US Sailing one.
-6. **Standalone.** The watch is the whole product. The phone companion ([#197](https://github.com/SailorDave17/race-timer/issues/197)) is a convenience, not a dependency — the watch times a race with no phone present.
+6. **Standalone.** The watch is the whole product — it times a race with no phone present. The phone app ([epic #196](https://github.com/SailorDave17/race-timer/issues/196)) is itself standalone by the same rule: a committee-boat console in its own right, not a companion either side depends on.
 
 ## Where it is
 
@@ -57,7 +57,7 @@ Feature-complete for its own use and running on hardware. The current push is **
 
 | Milestone | Scope |
 | --- | --- |
-| **Shipped** | Six sequences including both race-manager modes, signal-box lead-in, Sync, rendered cue audio, scheduled cues, foreground service, screen policy, restore-after-kill, the phone companion module ([#197](https://github.com/SailorDave17/race-timer/issues/197)) |
+| **Shipped** | Six sequences including both race-manager modes, signal-box lead-in, Sync, rendered cue audio, scheduled cues, foreground service, screen policy, restore-after-kill, the standalone phone app ([epic #196](https://github.com/SailorDave17/race-timer/issues/196): module [#197](https://github.com/SailorDave17/race-timer/issues/197), race-manager count-up and End Race [#206](https://github.com/SailorDave17/race-timer/issues/206)) |
 | **Play internal testing** ([#66](https://github.com/SailorDave17/race-timer/issues/66)) | Developer account, upload keystore, icon set, store listing and screenshots, privacy policy, App content declarations, first internal build |
 | **Blocking that** | Nothing on the toolchain. Both prerequisites shipped: the AGP 8.2.2 → 8.6.1 / Gradle 8.9 bump ([#68](https://github.com/SailorDave17/race-timer/issues/68), closed) and `compileSdk`/`targetSdk` 35 ahead of the **2026-08-31** Wear OS deadline ([#69](https://github.com/SailorDave17/race-timer/issues/69), closed) |
 | **Later** | Named custom presets, Wear Tile + complication, rolling and chained starts |

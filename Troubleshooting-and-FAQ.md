@@ -26,11 +26,11 @@ Vibrate mode used to silence the app completely — on the Samsung Galaxy Watch 
 
 ### The screen is hard to read in bright sun
 
-The app drives the panel to maximum brightness whenever a race is on screen, which is a large improvement indoors and in overcast conditions.
+In ordinary light — indoors, overcast, shade — the app drives the panel to maximum brightness whenever a race is on screen, a large improvement over the automatic level there.
 
-The override caps at the top of the *normal* brightness range — measured at 600 nits on an SM-R925U — while the same watch's automatic brightness can reach 1000 nits in a high-brightness range no app is allowed to request. It also takes the light sensor out of the loop, so the screen holds one steady level rather than hunting.
+In bright sun it deliberately does the opposite. The override caps at the top of the *normal* brightness range — measured at 600 nits on an SM-R925U — while the same watch's automatic brightness can reach 1000 nits in a high-brightness range no app is allowed to request. So above roughly 3,000 lux the app **releases the override** and hands the panel back to automatic brightness ([#12](https://github.com/SailorDave17/race-timer/issues/12), shipped in PR [#278](https://github.com/SailorDave17/race-timer/pull/278); hysteresis at 2,000/3,000 lux so it doesn't flicker at the boundary, and a watch with no light sensor keeps the steady override). The final-ten pulse also moved to the background layer, so the digits hold full white throughout.
 
-**That cap was tested in real, unshaded sun on 2026-08-03 and found legible at a wrist glance**, so [#100](https://github.com/SailorDave17/race-timer/issues/100) was closed with no change: peak brightness was never the binding constraint, and a steady 600 nits beats an automatic level swinging between 200 and 1000 while you are trying to read it. If the screen ever does read as illegible, contrast rather than brightness is the first suspect — [#121](https://github.com/SailorDave17/race-timer/issues/121).
+An earlier wrist-glance test in real sun (2026-08-03) had concluded a steady 600 nits was legible and peak brightness was never the binding constraint; the 2026-08-19 photograph analysis overturned that verdict, and [#100](https://github.com/SailorDave17/race-timer/issues/100) is **reopened**. If the screen still reads as illegible in sun, the contrast audit is the other live line of work — [#12](https://github.com/SailorDave17/race-timer/issues/12) / [#121](https://github.com/SailorDave17/race-timer/issues/121).
 
 ### The app was killed and I reopened it
 
