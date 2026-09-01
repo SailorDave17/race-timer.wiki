@@ -59,7 +59,15 @@ The single cost is that the monotonic clock resets to zero on reboot, which is w
 
 ### Cues are scheduled, not polled
 
-Cues are scheduled against the anchor rather than sampled by the tick loop. That is a measured difference, not a stylistic one: the polling path checked every 50 ms and delivered cue triggers at **±200 ms**; scheduling took the same cues to **±13 ms** on hardware.
+Cues are scheduled against the anchor rather than sampled by the tick loop. That is a measured difference, not a stylistic one: the polling path checked every 50 ms and delivered cue triggers at **±200 ms**; scheduling took the same cues to a **61 ms worst case** on hardware.
+
+That figure is measured, and it is a **bound rather than a median**: build `f1f3bf1`,
+2026-08-18, 150 cues over five complete sequences. Dispatch ran to a 2 ms median and 61 ms
+worst; the audible start against its scheduled offset, 11 ms median and 61 ms worst; tone
+onset, 101 ms worst including the deliberate 40 ms lead-in. An earlier **±13 ms** figure
+from [#58](https://github.com/SailorDave17/race-timer/issues/58) is superseded — it was the *median* of that run quoted as though
+it were a bound, which is the defect [#82](https://github.com/SailorDave17/race-timer/issues/82) existed to correct. Full method and
+tables: [`docs/timing-accuracy.md`](https://github.com/SailorDave17/race-timer/blob/develop/docs/timing-accuracy.md).
 
 The first cue of a race gets one further piece of special handling — it is ticked directly, ahead of persistence, the wake lock, and `startForeground`. Worth knowing why the obvious alternative doesn't work: `handler.post` from inside `onStartCommand` means *"after I return"*, not *"soon"*, because that callback is already on the main Looper.
 
@@ -206,7 +214,7 @@ Three tiers, documented in full in [`docs/message-surface.md`](https://github.co
 | Tier | Surface | Blocks Start? | Status |
 | --- | --- | --- | --- |
 | 1 | Transient banner, below the readout | No | Shipped |
-| 2 | Blocking notice replacing Start | Yes | Design only — [#13](https://github.com/SailorDave17/race-timer/issues/13) |
+| 2 | Blocking notice replacing Start | Yes | Shipped ([#13](https://github.com/SailorDave17/race-timer/issues/13), 2026-08-12) |
 | 3 | Persistent status line under the sequence name | No | Shipped |
 
 Two rules govern all of them: **the readout is never covered**, and **the background is not a constant** — it animates through four states, so any message relying on navy disappears exactly when the race gets tense. Use the scrim.

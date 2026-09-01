@@ -11,7 +11,12 @@ Race Timer runs entirely on the watch. Once installed you can leave your phone i
 
 ## Installing
 
-Race Timer is **not yet on the Play Store** — getting it there is the current work ([epic #66](https://github.com/SailorDave17/race-timer/issues/66)). Until then, install a debug build over ADB:
+Race Timer's watch app is on Google Play's **internal testing** track ([#79](https://github.com/SailorDave17/race-timer/issues/79), shipped 2026-08-13). That track is invitation-only, so if the owner has
+added your Google account you can install it from Play like any other app — and that is the
+build worth trusting on the water, because it is signed and R8-processed exactly as a released
+one is. Open release is not done; it needs [#80](https://github.com/SailorDave17/race-timer/issues/80).
+
+Without an invitation, install a debug build over ADB:
 
 ```bash
 # with the watch connected over USB or ADB-over-Wi-Fi

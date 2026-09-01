@@ -127,9 +127,13 @@ Three ways that has gone wrong in this repo, all worth checking for:
 
 ## What to work on
 
-Open issues are on the [issues board](https://github.com/SailorDave17/race-timer/issues). The current push is [**epic #66**](https://github.com/SailorDave17/race-timer/issues/66) — getting the app into Google Play internal testing.
+Open issues are on the [issues board](https://github.com/SailorDave17/race-timer/issues). The current push is
+[**epic #196**](https://github.com/SailorDave17/race-timer/issues/196) — the phone console and the watch pair. Distribution
+([epic #66](https://github.com/SailorDave17/race-timer/issues/66)) is down to its last stories: the closed-test clock
+([#80](https://github.com/SailorDave17/race-timer/issues/80)) and the phone-side store work ([#213](https://github.com/SailorDave17/race-timer/issues/213), [#214](https://github.com/SailorDave17/race-timer/issues/214), [#224](https://github.com/SailorDave17/race-timer/issues/224)). The other live thread is
+[epic #191](https://github.com/SailorDave17/race-timer/issues/191), crossing the toolchain to AGP 9.
 
-**The critical path:**
+**The toolchain path — all shipped, kept for the traps it recorded:**
 
 | Issue | Why it blocks |
 | --- | --- |
@@ -139,9 +143,12 @@ Open issues are on the [issues board](https://github.com/SailorDave17/race-timer
 
 **Good standalone work:**
 
-- [#95](https://github.com/SailorDave17/race-timer/issues/95) / [#96](https://github.com/SailorDave17/race-timer/issues/96) — cues silenced by vibrate mode, and warning the sailor before the start. The highest-impact on-water defect open.
-- [#13](https://github.com/SailorDave17/race-timer/issues/13) — the Tier 2 blocking-notice surface. The design is already written in `docs/message-surface.md`, including a per-condition tier assignment, so this is implementation against a spec.
-- [#16](https://github.com/SailorDave17/race-timer/issues/16) — battery baseline over a full session. Nothing has measured it.
+- [#100](https://github.com/SailorDave17/race-timer/issues/100) / [#121](https://github.com/SailorDave17/race-timer/issues/121) — the max-brightness override caps around 600 nits and ignores the light sensor, and the sun-legibility audit behind it is unfinished. The highest-impact on-water defect open.
+- [#233](https://github.com/SailorDave17/race-timer/issues/233) — the Tier 3 height budget is a two-line measurement governing a three-line platter, so a long notice can clip. The measurement exists; what is missing is a budget derived per tier.
+- [#266](https://github.com/SailorDave17/race-timer/issues/266) — the maintainer-block strip is ended early by a stray marker, so it publishes the tail of the block it was meant to remove. Small, self-contained, and it fails silently today.
+- [#273](https://github.com/SailorDave17/race-timer/issues/273) — acceptance criteria enumerate the gate commands, so a criterion can pass while the gate has grown a step nobody ran.
+
+The four entries that stood here — #95, #96, #13 and #16 — all shipped between 2026-08-11 and 2026-08-16.
 
 Further out: named custom presets, a Wear Tile and complication, and rolling/chained starts.
 

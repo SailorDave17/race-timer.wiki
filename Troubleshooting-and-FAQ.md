@@ -16,7 +16,7 @@ Vibrate mode used to silence the app completely — on the Samsung Galaxy Watch 
 
 **Do Not Disturb is the exception.** Under DND the system refuses the volume change *silently* — it does not error, it simply does not happen — so the race runs with the cues inaudible. Turn DND off before a start. The app deliberately does not take the permission that would let it override DND, because DND is something you switch on on purpose, unlike vibrate, which is usually left on by accident.
 
-[#96](https://github.com/SailorDave17/race-timer/issues/96) covers warning you before the start when the app knows it could not make the cues audible.
+The app now warns you before the start when it knows it could not make the cues audible ([#96](https://github.com/SailorDave17/race-timer/issues/96), shipped 2026-08-13).
 
 ### The screen went to sleep mid-race
 
@@ -80,15 +80,28 @@ Confirmed on hardware 2026-08-06: after this the watch booted upright **and** st
 
 If it happens at a regatta with no computer to hand: **on the charger, a tilt corrects it temporarily.** Off the charger nothing does — which is the case that matters, since a race is always undocked.
 
-Tracked as [#115](https://github.com/SailorDave17/race-timer/issues/115). What puts the watch into this state is still unknown after five sightings, so the fix above is a repair rather than a prevention — expect it to come back.
+Tracked as [#115](https://github.com/SailorDave17/race-timer/issues/115), closed 2026-08-10, and the app now warns you before a start when the display is rendering upside down ([#139](https://github.com/SailorDave17/race-timer/issues/139), shipped 2026-08-13).
 
-> **This may not affect a normally-installed watch at all.** Every sighting so far has been on the development watch — one with wireless ADB debugging switched on — and it has never been seen on a watch with no computer attached. The current suspicion is that the debugging connection is what causes it. [#147](https://github.com/SailorDave17/race-timer/issues/147) is checking that on a watch installed from Play with debugging off. If your watch has never been connected to a computer for development and you see this, please say so on #147 — that observation is exactly what is missing.
+> **On a normally-installed watch this appears not to happen.** Every sighting was on the
+> development watch, which carries wireless ADB debugging as its working state. [#147](https://github.com/SailorDave17/race-timer/issues/147)
+> ran the control arm on a watch installed from Play with debugging off and saw **none** over
+> several days of use (closed 2026-08-16). A mechanism was measured that fits: an attached
+> `UiAutomation` client captures the display rotation on connect and writes it back to the
+> `user_rotation` setting on **teardown**, and on this watch those two differ, so a UI-hierarchy
+> dump persists 180. That needs a host attached, which is why it does not reach a watch in the
+> field. The repair above is kept because it costs nothing to know. If your watch has never
+> been connected to a computer for development and you do see this, please say so on
+> [#115](https://github.com/SailorDave17/race-timer/issues/115) — that observation would reopen it.
 
 ### The first cue of a race sounds slightly late
 
-The first cue's audio can trail its own haptic — by around 190 ms normally, and up to ~580 ms on the very first race after launching the app. Every cue after it is fine.
-
-Tracked as [#98](https://github.com/SailorDave17/race-timer/issues/98). Launching the app a minute or two before you need it avoids the cold-process case.
+**Fixed.** The first cue's audio used to trail its own haptic by around 190 ms, and by up to
+~580 ms on the very first race after launching the app. Both causes were found and shipped:
+the cold case fell from 583 ms to **1 ms** ([#113](https://github.com/SailorDave17/race-timer/issues/113), 2026-08-04) by warming the
+renderer at service creation, and the warm case from 152—188 ms to **0 ms**
+([#114](https://github.com/SailorDave17/race-timer/issues/114), 2026-08-11) by starting the audio track once and writing each cue onto
+a track already running. [#98](https://github.com/SailorDave17/race-timer/issues/98) closed on that measurement. There is no longer
+any reason to launch the app early.
 
 ---
 
@@ -120,15 +133,23 @@ Full deploy procedure: [`docs/watch-setup.md`](https://github.com/SailorDave17/r
 
 ## Known open defects
 
-Worth knowing before you race on it. All are tracked:
+Worth knowing before you race on it. All are tracked, and **this table is only as current as
+its last edit** — the [issues board](https://github.com/SailorDave17/race-timer/issues/) is authoritative.
 
-| Issue | Impact |
-| --- | --- |
-| [#115](https://github.com/SailorDave17/race-timer/issues/115) | The watch display can stick 180° off, leaving the race screen upside down. A device fault, not the app — fix it before you leave |
-| [#96](https://github.com/SailorDave17/race-timer/issues/96) | No pre-start warning when Do Not Disturb has silenced the cues |
-| [#98](https://github.com/SailorDave17/race-timer/issues/98) | First cue's audio trails its haptic; worst on a cold process |
-| [#13](https://github.com/SailorDave17/race-timer/issues/13) | Permission and audio-failure conditions have no user-facing surface yet — the blocking-notice design exists, nothing implements it |
-| [#16](https://github.com/SailorDave17/race-timer/issues/16) | Battery drain over a full session has not been measured |
+*Reconciled against the board 2026-09-01.*
+
+| Issue | Surface | Impact |
+| --- | --- | --- |
+| [#100](https://github.com/SailorDave17/race-timer/issues/100) | Watch | The max-brightness override caps around 600 nits and ignores the light sensor, so the screen does not get brighter as the sun does |
+| [#12](https://github.com/SailorDave17/race-timer/issues/12) / [#121](https://github.com/SailorDave17/race-timer/issues/121) | Watch | The sun-legibility contrast audit is unfinished — some colour pairs have never been checked on a wrist in real sun |
+| [#233](https://github.com/SailorDave17/race-timer/issues/233) | Watch | A long transient notice can draw on three lines against a height budget measured for two, so the bottom line can clip |
+| [#281](https://github.com/SailorDave17/race-timer/issues/281) | Phone | If Android recreates the console activity mid-race, the launch flow re-runs and offers no route back to the running race; the recovery tap ends it |
+
+Five rows stood here after they had been fixed — #115, #96, #98, #13 and #16, all closed
+between 2026-08-10 and 2026-08-16. The display-rotation warning, the pre-start Do-Not-Disturb
+warning, the first-cue audio lead, the error-and-permission surface and the battery baseline
+have all shipped. They are named here rather than silently deleted, because a defect list that
+quietly loses rows reads no differently from one nobody maintains.
 
 ---
 
@@ -138,7 +159,7 @@ Worth knowing before you race on it. All are tracked:
 No. Race Timer is standalone — no pairing, no Bluetooth link, no cell signal. A phone is needed only to set the watch up initially, and for Samsung watches that means the Galaxy Wearable app rather than the generic Wear OS one.
 
 **Is it on the Play Store?**
-Not yet. [Epic #66](https://github.com/SailorDave17/race-timer/issues/66) is the work to get it into internal testing.
+The watch app is on Play's **internal testing** track — a signed release build installed from Play rather than sideloaded ([#79](https://github.com/SailorDave17/race-timer/issues/79), 2026-08-13). That track is invitation-only, up to 100 testers by email, so you need the owner to add your Google account. It is not on open release; that needs the 12-tester, 14-day closed-test clock ([#80](https://github.com/SailorDave17/race-timer/issues/80)). The phone console is not uploaded yet ([#214](https://github.com/SailorDave17/race-timer/issues/214)).
 
 **Can I trust it for a real start?**
 It runs on hardware and the timing core is covered by a JVM test suite CI runs on every change. But it's an aid: under the Racing Rules of Sailing the Race Committee's **visual** signals are definitive and sound signals are only for attention. Sail the flags, not the watch. And check the ringer isn't muted before you rely on the audio.

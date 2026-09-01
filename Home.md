@@ -53,12 +53,17 @@ It also runs the other side of the start line. **Race-manager modes** are voiced
 
 ## Where it is
 
-Feature-complete for its own use and running on hardware. The current push is **getting it distributable** — [epic #66](https://github.com/SailorDave17/race-timer/issues/66), Google Play internal testing.
+Feature-complete for its own use, running on hardware, and on Google Play's **internal
+testing** track since 2026-08-13 ([#79](https://github.com/SailorDave17/race-timer/issues/79)). The current push is the **phone
+console** — [epic #196](https://github.com/SailorDave17/race-timer/issues/196), a committee-boat clock that pairs with the watch.
+What is left of distribution is the closed-test clock ([#80](https://github.com/SailorDave17/race-timer/issues/80)) and the phone-side
+store work.
 
 | Milestone | Scope |
 | --- | --- |
 | **Shipped** | Six sequences including both race-manager modes, signal-box lead-in, Sync, rendered cue audio, scheduled cues, foreground service, screen policy, restore-after-kill, the standalone phone app ([epic #196](https://github.com/SailorDave17/race-timer/issues/196): module [#197](https://github.com/SailorDave17/race-timer/issues/197), race-manager count-up and End Race [#206](https://github.com/SailorDave17/race-timer/issues/206)) |
-| **Play internal testing** ([#66](https://github.com/SailorDave17/race-timer/issues/66)) | Developer account, upload keystore, icon set, store listing and screenshots, privacy policy, App content declarations, first internal build |
+| **Play, shipped** ([#66](https://github.com/SailorDave17/race-timer/issues/66)) | Developer account, upload keystore, icon set, store listing and screenshots, privacy policy, App content declarations, and the first internal-testing build ([#79](https://github.com/SailorDave17/race-timer/issues/79), 2026-08-13) |
+| **Play, what is left** | 12 closed testers and the 14-day production-access clock ([#80](https://github.com/SailorDave17/race-timer/issues/80)); phone store assets, upload and review verdict ([#213](https://github.com/SailorDave17/race-timer/issues/213), [#214](https://github.com/SailorDave17/race-timer/issues/214), [#224](https://github.com/SailorDave17/race-timer/issues/224)) |
 | **Blocking that** | Nothing on the toolchain. Both prerequisites shipped: the AGP 8.2.2 → 8.6.1 / Gradle 8.9 bump ([#68](https://github.com/SailorDave17/race-timer/issues/68), closed) and `compileSdk`/`targetSdk` 35 ahead of the **2026-08-31** Wear OS deadline ([#69](https://github.com/SailorDave17/race-timer/issues/69), closed) |
 | **Later** | Named custom presets, Wear Tile + complication, rolling and chained starts |
 
