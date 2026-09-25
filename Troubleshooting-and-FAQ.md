@@ -136,13 +136,13 @@ Full deploy procedure: [`docs/watch-setup.md`](https://github.com/SailorDave17/r
 Worth knowing before you race on it. All are tracked, and **this table is only as current as
 its last edit** — the [issues board](https://github.com/SailorDave17/race-timer/issues/) is authoritative.
 
-*Reconciled against the board 2026-09-01.*
+*Reconciled against the board 2026-09-01. On 2026-09-25 #233's row was replaced by its residual, #301.*
 
 | Issue | Surface | Impact |
 | --- | --- | --- |
 | [#100](https://github.com/SailorDave17/race-timer/issues/100) | Watch | The max-brightness override caps around 600 nits and ignores the light sensor, so the screen does not get brighter as the sun does |
 | [#12](https://github.com/SailorDave17/race-timer/issues/12) / [#121](https://github.com/SailorDave17/race-timer/issues/121) | Watch | The sun-legibility contrast audit is unfinished — some colour pairs have never been checked on a wrist in real sun |
-| [#233](https://github.com/SailorDave17/race-timer/issues/233) | Watch | A long transient notice can draw on three lines against a height budget measured for two, so the bottom line can clip |
+| [#301](https://github.com/SailorDave17/race-timer/issues/301) | Watch | A long transient notice on three lines no longer clips (#233), but mid-race it squeezes the Sync and Stop buttons down to small pills |
 | [#281](https://github.com/SailorDave17/race-timer/issues/281) | Phone | If Android recreates the console activity mid-race, the launch flow re-runs and offers no route back to the running race; the recovery tap ends it |
 
 Five rows stood here after they had been fixed — #115, #96, #98, #13 and #16, all closed

@@ -27,31 +27,30 @@ The default branch is **`develop`**, and it is also the integration branch — b
 # Shared timing engine — JVM only, no device or emulator needed
 ./gradlew :shared:test
 
-# Wear OS: unit tests, then the debug APK
-./gradlew :wear:testDebugUnitTest
-./gradlew :wear:assembleDebug
-
-# Phone: unit tests, then the debug APK
-./gradlew :phone:testDebugUnitTest
-./gradlew :phone:assembleDebug
-
-# The release bundle — this is where R8 runs
-./gradlew :wear:bundleRelease
-
 # Install on a connected device or emulator
 ./gradlew :wear:installDebug
 ./gradlew :phone:installDebug
 ```
 
+**The tasks CI runs are not listed here** — see [CI](#ci) for how to derive them. This block used to list most of them, and by 2026-09-25 it had fallen behind by `:phone:bundleRelease` (#211) while every task it did name still ran and passed, which is the failure [#273](https://github.com/SailorDave17/race-timer/issues/273) removed from the repo's acceptance criteria.
+
 There are **four** Gradle modules, not the two this section described until #246: `shared` (the pure-JVM timing engine), `shared-android` (the audio and haptic leaf managers, shared by both apps), `wear` (the watch app), and `phone` (the standalone phone app). `./gradlew projects` is the answer that cannot go stale; the list in this sentence can.
 
-`:shared:test` is the fast feedback loop. Because the timer engine has no Android dependency, the entire timing core — sequences, cue scheduling, sync rounding, waveform rendering, restore rules, screen policy — runs on the JVM in seconds. Run it before every commit — or run [the local gate](#the-local-gate), which runs it for you along with the watch module's.
+`:shared:test` is the fast feedback loop. Because the timer engine has no Android dependency, the entire timing core — sequences, cue scheduling, sync rounding, waveform rendering, restore rules, screen policy — runs on the JVM in seconds. Run it before every commit — or run [the local gate](#the-local-gate), which runs it for you along with the other fast checks.
 
 ## CI
 
 [`.github/workflows/ci.yml`](https://github.com/SailorDave17/race-timer/blob/develop/.github/workflows/ci.yml) runs on every push and pull request to `develop` and `main`.
 
 **Read the step list off that file, not off this page.** This section used to enumerate it, and had fallen four steps behind: `:wear:bundleRelease` joined the gate in #129, the two `:phone` steps in #197, and `:wear:testDebugUnitTest` in #160, while this page still said the gate was two commands and that there was no `wear` test task. None of that failed loudly — see [Why this page drifts](#why-this-page-drifts) — so the enumeration is gone rather than corrected a fifth time.
+
+To get the list without copying it, derive it from the file:
+
+```bash
+grep -nE '^\s+run:' .github/workflows/ci.yml
+```
+
+Every line is a step. A `run: |` line is a block, so read the lines beneath it. It keys on `run:` rather than on `./gradlew` because a pattern on the commands would drop the Python checks, which is the same failure one level down ([#273](https://github.com/SailorDave17/race-timer/issues/273)).
 
 What the workflow file does not explain about itself:
 
@@ -144,11 +143,9 @@ Open issues are on the [issues board](https://github.com/SailorDave17/race-timer
 **Good standalone work:**
 
 - [#100](https://github.com/SailorDave17/race-timer/issues/100) / [#121](https://github.com/SailorDave17/race-timer/issues/121) — the max-brightness override caps around 600 nits and ignores the light sensor, and the sun-legibility audit behind it is unfinished. The highest-impact on-water defect open.
-- [#233](https://github.com/SailorDave17/race-timer/issues/233) — the Tier 3 height budget is a two-line measurement governing a three-line platter, so a long notice can clip. The measurement exists; what is missing is a budget derived per tier.
-- [#266](https://github.com/SailorDave17/race-timer/issues/266) — the maintainer-block strip is ended early by a stray marker, so it publishes the tail of the block it was meant to remove. Small, self-contained, and it fails silently today.
-- [#273](https://github.com/SailorDave17/race-timer/issues/273) — acceptance criteria enumerate the gate commands, so a criterion can pass while the gate has grown a step nobody ran.
+- [#301](https://github.com/SailorDave17/race-timer/issues/301) — a three-line Tier 3 notice squeezes Sync and Stop to 81 px pills mid-race. What #233's watch measurement found once the clipping was fixed.
 
-The four entries that stood here — #95, #96, #13 and #16 — all shipped between 2026-08-11 and 2026-08-16.
+#233, #266 and #273 stood here until they shipped on 2026-09-25, and #95, #96, #13 and #16 before them, between 2026-08-11 and 2026-08-16.
 
 Further out: named custom presets, a Wear Tile and complication, and rolling/chained starts.
 
